@@ -42,6 +42,11 @@ except ImportError:
 from voicebox.tts.picotts import PicoTTS
 
 try:
+    from voicebox.tts.pipertts import PiperTTS
+except ImportError:
+    pass
+
+try:
     from voicebox.tts.pyttsx3 import Pyttsx3TTS
 except ImportError:
     pass

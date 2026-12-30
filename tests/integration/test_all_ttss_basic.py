@@ -16,6 +16,7 @@ TTS_CLASSES = (
     gTTS,
     ParlerTTS,
     PicoTTS,
+    PiperTTS,
     Pyttsx3TTS,
     VoiceAiTTS,
 )
@@ -50,6 +51,16 @@ def test_get_speech(tts_class: Type[TTS]):
 
     elif tts_class is ParlerTTS:
         tts = ParlerTTS.build()
+
+    elif tts_class is PiperTTS:
+        tts = PiperTTS.build(
+            model_path=PiperTTS.download_voice(
+                language="en_US",
+                voice="lessac",
+                quality="medium",
+                download_dir="/tmp/voicebox/",
+            ),
+        )
 
     elif tts_class is VoiceAiTTS:
         api_key = os.getenv("VOICE_AI_API_KEY")
