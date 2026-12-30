@@ -109,6 +109,42 @@ Very basic offline TTS engine.
 - Setup:
   - On Debian/Ubuntu: `sudo apt install libttspico-utils`
 
+### Piper [🌐](https://github.com/OHF-Voice/piper1-gpl)
+
+Fast offline neural TTS engine with voices in many languages.
+
+- Class: [`voicebox.tts.PiperTTS`](voicebox.tts.pipertts.PiperTTS)
+- Setup:
+  1. `pip install "voicebox-tts[piper-tts]"`
+  2. Pick a voice from the [voice samples](https://rhasspy.github.io/piper-samples/).
+     It can be downloaded with `PiperTTS.download_voice(...)`, as shown below.
+
+Minimal example:
+```python
+from voicebox import SimpleVoicebox
+from voicebox.tts import PiperTTS
+
+# Downloads the voice model to the current directory by default.
+# Files that already exist are not downloaded again.
+model_path = PiperTTS.download_voice(
+    language="en_US",
+    voice="lessac",
+    quality="medium",
+)
+
+vb = SimpleVoicebox(tts=PiperTTS.build(model_path))
+```
+
+Use `SynthesisConfig` to adjust the speed, volume, speaker, etc.:
+```python
+from piper_tts import SynthesisConfig
+
+tts = PiperTTS.build(
+    model_path,
+    syn_config=SynthesisConfig(length_scale=1.5),  # Speak slower
+)
+```
+
 ### pyttsx3 [🌐](https://pyttsx3.readthedocs.io/)
 
 Offline TTS engine wrapper with support for the built-in TTS engines on Windows
