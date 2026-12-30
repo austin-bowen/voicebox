@@ -74,7 +74,10 @@ class PiperTTS(TTS):
             )
         ]
 
+        # Piper yields no chunks when there is nothing to say, e.g. empty text
+        signal = np.concatenate(chunks) if chunks else np.zeros(0, dtype=np.float32)
+
         return Audio(
-            signal=np.concat(chunks),
+            signal=signal,
             sample_rate=self.sample_rate,
         )
