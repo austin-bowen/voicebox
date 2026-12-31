@@ -1,8 +1,11 @@
+import builtins
+import runpy
 import unittest
 from unittest.mock import patch
 
 from parameterized import parameterized
 
+import voicebox.sinks.sounddevice as sounddevice_module
 from unit.utils import build_audio
 from voicebox.sinks.sounddevice import Device, Latency, SoundDevice
 
@@ -44,3 +47,24 @@ class SoundDeviceTest(unittest.TestCase):
         self.assertEqual(blocking, mock_call.kwargs["blocking"])
         self.assertEqual(device, mock_call.kwargs["device"])
         self.assertEqual(latency, mock_call.kwargs["latency"])
+
+    @parameterized.expand(
+        [
+            ("portaudio_missing", OSError("PortAudio library not found")),
+            ("portaudio_init_failed", Exception("Can't connect to server")),
+        ]
+    )
+    def test_import_warns_if_sounddevice_fails_to_load(self, _, error: Exception):
+        real_import = builtins.__import__
+
+        def fake_import(name, *args, **kwargs):
+            if name == "sounddevice":
+                raise error
+            return real_import(name, *args, **kwargs)
+
+        with patch("builtins.__import__", fake_import):
+            with self.assertWarnsRegex(UserWarning, str(error)):
+                # Runs a separate copy, so the real module is left unchanged
+                module = runpy.run_path(sounddevice_module.__file__)
+
+        self.assertIsNone(module["sd"])
