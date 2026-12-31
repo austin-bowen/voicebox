@@ -3,11 +3,26 @@ from typing import Mapping
 from unittest.mock import Mock, call, patch
 
 import cachetools
+import numpy as np
 from parameterized import parameterized
 
 from unit.utils import assert_called_with_exactly, build_audio
 from voicebox.audio import Audio
+from voicebox.effects import Normalize, Tail
 from voicebox.tts.cache import CachedTTS, PrerecordedTTS
+from voicebox.voiceboxes import SimpleVoicebox
+
+
+def build_nonzero_audio() -> Audio:
+    return Audio(np.array([0.0, 0.5, -0.25], dtype=np.float32), sample_rate=3)
+
+
+def say_with_mutating_effects(tts, text: str) -> Audio:
+    """Returns the audio played after applying effects that modify their input."""
+    sink = Mock()
+    voicebox = SimpleVoicebox(tts, effects=[Normalize(), Tail(1.0)], sink=sink)
+    voicebox.say(text)
+    return sink.play.call_args.args[0]
 
 
 class CachedTTSTest(unittest.TestCase):
@@ -87,9 +102,23 @@ class CachedTTSTest(unittest.TestCase):
         # second call for foo comes from cache, not mock_tts
         for _ in range(2):
             result = tts.get_speech("foo")
-            self.assertIs(foo_audio, result)
+            self.assertEqual(foo_audio, result)
+            self.assertIsNot(cache["foo"], result)
             self.assertDictEqual({"foo": foo_audio}, cache)
             self.mock_tts.get_speech.assert_called_once_with("foo")
+
+    def test_effects_do_not_modify_cached_audio(self):
+        self.mock_tts.get_speech.side_effect = lambda text: build_nonzero_audio()
+        tts = CachedTTS.build(self.mock_tts)
+
+        # First call is a cache miss; the rest are hits
+        played = [say_with_mutating_effects(tts, "foo") for _ in range(3)]
+
+        self.mock_tts.get_speech.assert_called_once_with("foo")
+        self.assertEqual(6, len(played[0]))
+        self.assertEqual(played[0], played[1])
+        self.assertEqual(played[0], played[2])
+        self.assertEqual(build_nonzero_audio(), tts.get_speech("foo"))
 
     def test_get_speech_does_not_cache_audios_too_large(self):
         too_large_audio = build_audio(100)
@@ -98,12 +127,12 @@ class CachedTTSTest(unittest.TestCase):
         tts = CachedTTS.build(self.mock_tts, max_size=1, size_func="bytes")
 
         result = tts.get_speech("too large")
-        self.assertIs(result, too_large_audio)
+        self.assertEqual(result, too_large_audio)
         self.assertDictEqual({}, dict(tts.cache))
         self.mock_tts.get_speech.assert_called_once_with("too large")
 
         result = tts.get_speech("too large")
-        self.assertIs(result, too_large_audio)
+        self.assertEqual(result, too_large_audio)
         self.assertDictEqual({}, dict(tts.cache))
         assert_called_with_exactly(
             self.mock_tts.get_speech,
@@ -145,8 +174,8 @@ class PrerecordedTTSTest(unittest.TestCase):
             fallback_tts=self.fallback_tts,
         )
 
-        self.assertIs(tts.get_speech("foo"), self.foo_audio)
-        self.assertIs(tts.get_speech("bar"), self.bar_audio)
+        self.assertEqual(tts.get_speech("foo"), self.foo_audio)
+        self.assertEqual(tts.get_speech("bar"), self.bar_audio)
         self.assertIs(tts.get_speech("baz"), self.baz_audio)
 
         self.fallback_tts.get_speech.assert_called_once_with("baz")
@@ -159,9 +188,18 @@ class PrerecordedTTSTest(unittest.TestCase):
             },
         )
 
-        self.assertIs(tts.get_speech("foo"), self.foo_audio)
-        self.assertIs(tts.get_speech("bar"), self.bar_audio)
+        self.assertEqual(tts.get_speech("foo"), self.foo_audio)
+        self.assertEqual(tts.get_speech("bar"), self.bar_audio)
         self.assertRaises(KeyError, tts.get_speech, "baz")
+
+    def test_effects_do_not_modify_prerecorded_audio(self):
+        tts = PrerecordedTTS({"foo": build_nonzero_audio()})
+
+        played = [say_with_mutating_effects(tts, "foo") for _ in range(2)]
+
+        self.assertEqual(6, len(played[0]))
+        self.assertEqual(played[0], played[1])
+        self.assertEqual(build_nonzero_audio(), tts.get_speech("foo"))
 
     @parameterized.expand([True, False])
     def test_from_tts(self, use_as_fallback: bool):
