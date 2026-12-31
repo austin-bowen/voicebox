@@ -2,8 +2,8 @@ __all__ = ["ParallelVoicebox"]
 
 from abc import abstractmethod
 from queue import Empty
-from threading import Thread, Event
-from typing import TypeVar, Iterable
+from threading import Event, Thread
+from typing import Iterable, TypeVar
 
 from voicebox.audio import Audio
 from voicebox.effects import Effects, default_effects

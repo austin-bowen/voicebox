@@ -1,11 +1,16 @@
+*.pyc
 .coverage
-.idea/
 .env
+.idea/
 .pypirc*
+.pytest_cache/
+.ruff_cache/
+.venv/
 __pycache__/
 build/
 dist/
 docs/_build/
 src/voicebox_tts.egg-info/
 tmp/
+uv.lock
 venv/

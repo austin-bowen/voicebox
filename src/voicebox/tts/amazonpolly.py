@@ -4,7 +4,7 @@ from typing import Literal, Sequence
 
 import numpy as np
 from mypy_boto3_polly.client import PollyClient
-from mypy_boto3_polly.literals import LanguageCodeType, EngineType, VoiceIdType
+from mypy_boto3_polly.literals import EngineType, LanguageCodeType, VoiceIdType
 
 from voicebox.audio import Audio
 from voicebox.ssml import SSML

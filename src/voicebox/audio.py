@@ -61,7 +61,7 @@ class Audio:
         """
 
         if len(self) and np.any(np.abs(self.signal) > 1.0):
-            raise ValueError(f"All values in signal must be in range [-1, 1].")
+            raise ValueError("All values in signal must be in range [-1, 1].")
 
         if self.sample_rate <= 0:
             raise ValueError(f"sample_rate must be > 0; sample_rate={self.sample_rate}")

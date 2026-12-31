@@ -1,9 +1,9 @@
 from voicebox.tts.tts import (
     TTS,
     AudioFileTTS,
-    WavFileTTS,
     FallbackTTS,
     RetryTTS,
+    WavFileTTS,
 )
 
 try:

@@ -6,7 +6,19 @@ from dotenv import load_dotenv
 from google.cloud.texttospeech import TextToSpeechClient, VoiceSelectionParams
 from parameterized import parameterized
 
-from voicebox.tts import *
+from voicebox.tts import (
+    TTS,
+    AmazonPolly,
+    ElevenLabsTTS,
+    ESpeakNG,
+    GoogleCloudTTS,
+    ParlerTTS,
+    PicoTTS,
+    PiperTTS,
+    Pyttsx3TTS,
+    VoiceAiTTS,
+    gTTS,
+)
 
 TTS_CLASSES = (
     AmazonPolly,

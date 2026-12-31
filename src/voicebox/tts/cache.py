@@ -15,7 +15,7 @@ from cachetools import Cache, LRUCache
 from voicebox.audio import Audio
 from voicebox.tts import TTS
 from voicebox.tts.utils import get_audio_from_wav_file
-from voicebox.types import StrOrSSML, FileOrPath
+from voicebox.types import FileOrPath, StrOrSSML
 
 Size = Union[int, float]
 
@@ -64,11 +64,19 @@ class CachedTTS(TTS):
         """
 
         if size_func == "bytes":
-            size_func = lambda audio: audio.len_bytes
+
+            def size_func(audio):
+                return audio.len_bytes
+
         elif size_func == "count":
-            size_func = lambda audio: 1
+
+            def size_func(audio):
+                return 1
+
         elif size_func == "seconds":
-            size_func = lambda audio: audio.len_seconds
+
+            def size_func(audio):
+                return audio.len_seconds
 
         cache = cache_class(maxsize=max_size, getsizeof=size_func)
 

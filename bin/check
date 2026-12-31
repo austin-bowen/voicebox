@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+exit_code=0
+uv run ruff check --select E,F,I --ignore E501 || exit_code=$?
+echo
+uv run ruff format --check || exit_code=$?
+echo
+# Integration tests are left out because they need API credentials, audio
+# hardware, and downloaded models. Run them with `bin/integration-test`.
+bin/unit-test || exit_code=$?
+[ $exit_code -eq 0 ] && echo "All checks passed!"
+exit $exit_code

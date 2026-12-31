@@ -4,7 +4,7 @@ from unittest.mock import patch
 from parameterized import parameterized
 
 from unit.utils import build_audio
-from voicebox.sinks.sounddevice import SoundDevice, Device, Latency
+from voicebox.sinks.sounddevice import Device, Latency, SoundDevice
 
 
 class SoundDeviceTest(unittest.TestCase):

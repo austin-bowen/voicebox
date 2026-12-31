@@ -1,6 +1,6 @@
 import wave
 from pathlib import Path
-from typing import TypeVar, Iterable, Optional, Tuple
+from typing import Iterable, Optional, Tuple, TypeVar
 
 import audioread
 import numpy as np

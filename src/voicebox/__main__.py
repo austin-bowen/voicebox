@@ -3,7 +3,7 @@ import sys
 
 from voicebox import SimpleVoicebox
 from voicebox.effects.normalize import Normalize
-from voicebox.sinks import WaveFile, SoundDevice
+from voicebox.sinks import SoundDevice, WaveFile
 from voicebox.ssml import SSML
 from voicebox.tts.tts import TTS
 
@@ -91,6 +91,7 @@ def _get_tts(args) -> TTS:
             TextToSpeechClient,
             VoiceSelectionParams,
         )
+
         from voicebox.tts import GoogleCloudTTS
 
         client = TextToSpeechClient()
@@ -146,8 +147,9 @@ def _get_effects(args):
         effects.append(RingMod())
 
     if args.phaser:
-        from voicebox.effects import PedalboardEffect
         from pedalboard import Phaser
+
+        from voicebox.effects import PedalboardEffect
 
         effects.append(PedalboardEffect(Phaser(rate_hz=0.5, centre_frequency_hz=400)))
 

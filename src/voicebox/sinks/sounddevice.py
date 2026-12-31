@@ -1,6 +1,6 @@
 import warnings
 from dataclasses import dataclass
-from typing import Union, Literal
+from typing import Literal, Union
 
 from voicebox.audio import Audio
 from voicebox.sinks.sink import Sink

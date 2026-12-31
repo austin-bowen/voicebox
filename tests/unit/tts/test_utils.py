@@ -2,7 +2,6 @@ import unittest
 import wave
 from io import BytesIO
 from typing import List
-from unittest.mock import Mock
 
 import numpy as np
 from parameterized import parameterized

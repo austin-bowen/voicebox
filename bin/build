@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Clear dist/ so that old versions are not picked up by `bin/publish`
+uv build --clear
