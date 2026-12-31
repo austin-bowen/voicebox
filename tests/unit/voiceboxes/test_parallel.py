@@ -97,6 +97,41 @@ class ParallelVoiceboxTest(unittest.TestCase):
         self.voicebox.say_all(["foo", "bar"])
         self.check()
 
+    @parameterized.expand(["tts", "effect", "sink"])
+    def test_error_skips_only_the_failed_message(self, source: str):
+        mock, message = {
+            "tts": (self.tts.get_speech, "Error while generating speech"),
+            "effect": (self.effect.apply, "Error while generating speech"),
+            "sink": (self.sink.play, "Error while playing audio"),
+        }[source]
+        error = RuntimeError("test error")
+        succeed = mock.side_effect
+        first_call = True
+
+        def fail_once(arg):
+            nonlocal first_call
+            if first_call:
+                first_call = False
+                raise error
+            return succeed(arg) if succeed else None
+
+        mock.side_effect = fail_once
+
+        with self.assertLogs("voicebox.voiceboxes.parallel", "ERROR") as logs:
+            self.voicebox.say_all(["foo", "bar", "foo"])
+            self.voicebox.wait_until_done(timeout=5)
+
+        self.assertTrue(self.voicebox.is_alive())
+
+        played = [call(self.bar_audio), call(self.foo_audio)]
+        self.assertEqual(played, self.sink.play.call_args_list[-2:])
+        # The sink is only given the first message if it is what failed
+        self.assertEqual(3 if source == "sink" else 2, self.sink.play.call_count)
+
+        self.assertEqual(1, len(logs.records))
+        self.assertIn(message, logs.records[0].getMessage())
+        self.assertIs(error, logs.records[0].exc_info[1])
+
     @parameterized.expand([True, False])
     def test_stop(self, wait: bool):
         self.assertTrue(self.voicebox.is_alive())

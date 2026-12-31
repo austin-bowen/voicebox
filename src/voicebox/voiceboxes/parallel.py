@@ -1,5 +1,6 @@
 __all__ = ["ParallelVoicebox"]
 
+import logging
 from abc import abstractmethod
 from queue import Empty
 from threading import Event, Thread
@@ -16,8 +17,13 @@ from voicebox.voiceboxes.splitter import Splitter
 
 T = TypeVar("T")
 
+log = logging.getLogger(__name__)
+
 
 class _QueueThread(Thread):
+    _task_description: str
+    """What processing an item does, for use in log messages."""
+
     queue_get_timeout: float
 
     _queue: Queue
@@ -59,6 +65,9 @@ class _QueueThread(Thread):
         for item in self._get_items():
             try:
                 self._process_item(item)
+            except Exception:
+                # Keep the thread alive so that later items are still processed
+                log.exception("Error while %s; skipping it", self._task_description)
             finally:
                 self._queue.task_done()
 
@@ -74,6 +83,8 @@ class _QueueThread(Thread):
 
 
 class _SinkQueueThread(_QueueThread):
+    _task_description = "playing audio"
+
     sink: Sink
 
     def __init__(self, sink: Sink, **kwargs):
@@ -85,6 +96,8 @@ class _SinkQueueThread(_QueueThread):
 
 
 class _TTSAndEffectsQueueThread(_QueueThread):
+    _task_description = "generating speech"
+
     tts: TTS
     effects: Effects
     sink_queue_thread: _SinkQueueThread
@@ -135,6 +148,10 @@ class ParallelVoicebox(VoiceboxWithTextSplitter):
     raises an exception, the threads are told to stop without waiting: speech
     that is already playing may finish, but the rest of the queue is dropped.
     To exit early without an exception, call :meth:`stop` inside the block.
+
+    If the TTS, an effect, or the sink raises an exception, it is logged with
+    its traceback, that chunk of speech is skipped, and the threads carry on
+    with the rest of the queue. The exception is not raised to the caller.
 
     Args:
         tts:
@@ -286,6 +303,8 @@ class ParallelVoicebox(VoiceboxWithTextSplitter):
         Wait until all speech is done.
 
         Useful to run before program end to prevent speech from being cut off.
+
+        Speech that was skipped because of an error counts as done.
 
         Raises:
             NotFinished:
