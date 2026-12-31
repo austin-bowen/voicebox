@@ -1,4 +1,6 @@
 import os
+import tempfile
+from pathlib import Path
 from typing import Type
 
 import boto3
@@ -65,12 +67,14 @@ def test_get_speech(tts_class: Type[TTS]):
         tts = ParlerTTS.build()
 
     elif tts_class is PiperTTS:
+        download_dir = Path(tempfile.gettempdir()) / "voicebox" / "piper"
+
         tts = PiperTTS.build(
             model_path=PiperTTS.download_voice(
                 language="en_US",
                 voice="lessac",
                 quality="medium",
-                download_dir="/tmp/voicebox/",
+                download_dir=download_dir,
             ),
         )
 

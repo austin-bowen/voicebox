@@ -1,5 +1,7 @@
 import argparse
 import sys
+import tempfile
+from pathlib import Path
 
 from voicebox import SimpleVoicebox
 from voicebox.effects.normalize import Normalize
@@ -36,12 +38,24 @@ def _parse_args():
     # TTS args
     parser.add_argument(
         "--tts",
-        choices=("espeak-ng", "googlecloudtts", "gtts", "picotts", "pyttsx3"),
+        choices=[
+            "espeak-ng",
+            "googlecloudtts",
+            "gtts",
+            "picotts",
+            "piper",
+            "pyttsx3",
+        ],
         default="picotts",
         help="Which TTS engine to use. Default: picotts",
     )
     parser.add_argument("--lang", help="Language code")
-    parser.add_argument("--voice", help="Voice name")
+    parser.add_argument(
+        "--voice",
+        help="Voice name. For piper, either a voice name, which is downloaded to a "
+        "temporary directory if needed, or a path to an .onnx voice model file. "
+        "Default for piper: en_US-lessac-medium",
+    )
     parser.add_argument("--ssml", action="store_true", help="Treat text as SSML")
     parser.add_argument("--pitch", help="Voice pitch")
     parser.add_argument("--speed", help="Voice speed")
@@ -119,6 +133,41 @@ def _get_tts(args) -> TTS:
         from voicebox.tts import PicoTTS
 
         return PicoTTS(language=args.lang)
+
+    elif args.tts == "piper":
+        from piper_tts import SynthesisConfig
+
+        from voicebox.tts import PiperTTS
+
+        default_voice = "en_US-lessac-medium"
+        voice = args.voice or default_voice
+
+        if voice.endswith(".onnx"):
+            model_path = voice
+        else:
+            try:
+                language, name, quality = voice.split("-")
+            except ValueError:
+                raise ValueError(
+                    f"Invalid piper voice: {voice!r}. Expected an .onnx file path or "
+                    f"<language>-<name>-<quality>, e.g. {default_voice}"
+                ) from None
+
+            model_path = PiperTTS.download_voice(
+                language=language,
+                voice=name,
+                quality=quality,
+                # Same directory every run, so voices are only downloaded once
+                download_dir=Path(tempfile.gettempdir()) / "voicebox" / "piper",
+            )
+
+        # Piper's length scale is the inverse of speed
+        length_scale = 1 / float(args.speed) if args.speed is not None else None
+
+        return PiperTTS.build(
+            model_path,
+            syn_config=SynthesisConfig(length_scale=length_scale),
+        )
 
     elif args.tts == "pyttsx3":
         from voicebox.tts import Pyttsx3TTS
