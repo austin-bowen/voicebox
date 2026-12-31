@@ -1,8 +1,8 @@
 __all__ = ["reliable_tts"]
 
-from typing import Union, Iterable, Literal
+from typing import Iterable, Literal, Union
 
-from voicebox.tts import CachedTTS, TTS, FallbackTTS, RetryTTS, default_tts
+from voicebox.tts import TTS, CachedTTS, FallbackTTS, RetryTTS, default_tts
 from voicebox.tts.cache import Size, SizeFunc
 
 

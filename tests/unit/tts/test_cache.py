@@ -7,8 +7,7 @@ from parameterized import parameterized
 
 from unit.utils import assert_called_with_exactly, build_audio
 from voicebox.audio import Audio
-from voicebox.tts.cache import CachedTTS
-from voicebox.tts.cache import PrerecordedTTS
+from voicebox.tts.cache import CachedTTS, PrerecordedTTS
 
 
 class CachedTTSTest(unittest.TestCase):

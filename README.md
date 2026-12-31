@@ -1,6 +1,6 @@
 # voicebox
 
-![python-package](https://github.com/austin-bowen/voicebox/actions/workflows/python-package.yml/badge.svg)
+![Check](https://github.com/austin-bowen/voicebox/actions/workflows/check.yml/badge.svg)
 ![PyPI - Python Version](https://img.shields.io/pypi/pyversions/voicebox-tts)
 [![PyPI - Version](https://img.shields.io/pypi/v/voicebox-tts)](https://pypi.org/project/voicebox-tts/)
 [![Documentation Status](https://readthedocs.org/projects/voicebox/badge/?version=latest)](https://voicebox.readthedocs.io/en/latest/?badge=latest)
@@ -24,7 +24,7 @@ voicebox = SimpleVoicebox(
     effects=[Vocoder.build(), Normalize()],
 )
 
-voicebox.say('Hello, world! How are you today?')
+voicebox.say("Hello, world! How are you today?")
 ```
 
 
@@ -82,10 +82,12 @@ Minimal example:
 ```python
 from voicebox.tts import ElevenLabsTTS
 
-vb = SimpleVoicebox(tts=ElevenLabsTTS(
-    voice_id="JBFqnCBsd6RMkjVDRZzb",
-    api_key="...",
-))
+vb = SimpleVoicebox(
+    tts=ElevenLabsTTS(
+        voice_id="JBFqnCBsd6RMkjVDRZzb",
+        api_key="...",
+    )
+)
 ```
 
 </details>
@@ -265,7 +267,7 @@ voicebox = SimpleVoicebox(
 from voicebox import SimpleVoicebox
 
 voicebox = SimpleVoicebox()
-voicebox.say('Hello, world!')
+voicebox.say("Hello, world!")
 ```
 
 ### Pre-built
@@ -295,7 +297,7 @@ tts = reliable_tts(
         # Prefer using online TTS first
         gTTS(),
         # Fall back to offline TTS if online TTS fails
-        ESpeakNG(ESpeakConfig(speed=120, voice='en-us')),
+        ESpeakNG(ESpeakConfig(speed=120, voice="en-us")),
     ],
 )
 
@@ -303,18 +305,20 @@ tts = reliable_tts(
 from voicebox.effects import Vocoder, Glitch, Normalize
 
 effects = [
-    Vocoder.build(),    # Make a robotic, monotone voice
-    Glitch(),           # Randomly repeat small sections of audio
-    Normalize(),        # Remove DC and make volume consistent
+    Vocoder.build(),  # Make a robotic, monotone voice
+    Glitch(),  # Randomly repeat small sections of audio
+    Normalize(),  # Remove DC and make volume consistent
 ]
 
 # Build audio sink
 from voicebox.sinks import Distributor, SoundDevice, WaveFile
 
-sink = Distributor([
-    SoundDevice(),          # Send audio to playback device
-    WaveFile('speech.wav'), # Save audio to speech.wav file
-])
+sink = Distributor(
+    [
+        SoundDevice(),  # Send audio to playback device
+        WaveFile("speech.wav"),  # Save audio to speech.wav file
+    ]
+)
 
 # Build the voicebox
 from voicebox import ParallelVoicebox
@@ -330,7 +334,7 @@ voicebox = ParallelVoicebox(
 )
 
 # Speak!
-voicebox.say('Hello, world!')
+voicebox.say("Hello, world!")
 
 # Wait for all audio to finish playing before exiting
 voicebox.wait_until_done()

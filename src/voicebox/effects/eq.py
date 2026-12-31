@@ -12,10 +12,10 @@ Simple example:
 from abc import abstractmethod
 from dataclasses import dataclass
 from functools import lru_cache
-from typing import Union, Tuple, Literal, Optional
+from typing import Literal, Optional, Tuple, Union
 
 import numpy as np
-from scipy.signal import sosfilt, iirfilter
+from scipy.signal import iirfilter, sosfilt
 
 from voicebox.audio import Audio
 from voicebox.effects.effect import Effect

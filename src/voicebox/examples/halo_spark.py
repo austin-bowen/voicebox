@@ -6,12 +6,12 @@ Requires the Google Cloud TTS engine.
 """
 
 from google.cloud.texttospeech import (
+    AudioConfig,
     TextToSpeechClient,
     VoiceSelectionParams,
-    AudioConfig,
 )
 
-from voicebox.effects import Normalize, Flanger
+from voicebox.effects import Flanger, Normalize
 from voicebox.effects.effect import Effects
 from voicebox.examples.demo import demo
 from voicebox.tts import GoogleCloudTTS

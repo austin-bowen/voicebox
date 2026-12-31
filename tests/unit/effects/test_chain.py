@@ -6,7 +6,7 @@ from parameterized import parameterized
 
 from unit.utils import build_audio
 from voicebox.audio import Audio
-from voicebox.effects.chain import SeriesChain, ParallelChain
+from voicebox.effects.chain import ParallelChain, SeriesChain
 
 
 class SeriesChainTest(unittest.TestCase):

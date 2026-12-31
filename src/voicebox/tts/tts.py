@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from logging import Logger
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-from typing import Sequence, Type, Tuple, Optional
+from typing import Optional, Sequence, Tuple, Type
 
 from voicebox.audio import Audio
 from voicebox.tts.utils import get_audio_from_mp3, get_audio_from_wav_file
@@ -166,7 +166,7 @@ class RetryTTS(TTS):
                     raise
 
         raise ValueError(
-            f"self.max_attempts must be > 0; " f"max_attempts={self.max_attempts}"
+            f"self.max_attempts must be > 0; max_attempts={self.max_attempts}"
         )
 
     def handle_exception(self, e: BaseException, attempt: int) -> None:

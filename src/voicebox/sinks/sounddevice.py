@@ -1,13 +1,18 @@
 import warnings
 from dataclasses import dataclass
-from typing import Union, Literal
+from typing import Literal, Union
 
 from voicebox.audio import Audio
 from voicebox.sinks.sink import Sink
 
 try:
     import sounddevice as sd
-except OSError as e:
+except ImportError:
+    raise
+except Exception as e:
+    # Importing sounddevice raises OSError if the PortAudio library is missing, or
+    # sounddevice.PortAudioError if PortAudio fails to initialize, e.g. because there
+    # is no audio server. The latter can't be named here since the import failed.
     warnings.warn(f"{e.__class__.__name__}: {e}")
     sd = None
 

@@ -5,12 +5,12 @@ Requires the Google Cloud TTS engine.
 """
 
 from google.cloud.texttospeech import (
+    AudioConfig,
     TextToSpeechClient,
     VoiceSelectionParams,
-    AudioConfig,
 )
 
-from voicebox.effects import Vocoder, Normalize, RingMod
+from voicebox.effects import Normalize, RingMod, Vocoder
 from voicebox.effects.effect import Effects
 from voicebox.examples.demo import demo
 from voicebox.tts import GoogleCloudTTS

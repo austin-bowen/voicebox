@@ -9,7 +9,7 @@ from random import Random
 
 import numpy as np
 
-from voicebox.effects import Vocoder, Normalize
+from voicebox.effects import Normalize, Vocoder
 from voicebox.effects.effect import Effects
 from voicebox.effects.vocoder import sawtooth_wave
 from voicebox.examples.demo import demo

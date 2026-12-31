@@ -4,10 +4,10 @@ from parameterized import parameterized
 
 from voicebox.ssml import SSML
 from voicebox.voiceboxes.splitter import (
-    default_splitter,
     NoopSplitter,
     PunktSentenceSplitter,
     SimpleSentenceSplitter,
+    default_splitter,
 )
 
 commonly_handled_sentences = [
