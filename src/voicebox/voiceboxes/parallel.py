@@ -11,7 +11,7 @@ from voicebox.sinks import Sink, default_sink
 from voicebox.tts import TTS, default_tts
 from voicebox.types import StrOrSSML
 from voicebox.voiceboxes.base import VoiceboxWithTextSplitter
-from voicebox.voiceboxes.queue import Queue
+from voicebox.voiceboxes.queue import NotFinished, Queue
 from voicebox.voiceboxes.splitter import Splitter
 
 T = TypeVar("T")
@@ -127,8 +127,14 @@ class ParallelVoicebox(VoiceboxWithTextSplitter):
         >>>
         >>> # Can be used as context manager
         >>> with ParallelVoicebox(...) as voicebox:
-        >>>     ...
-        >>> # Voicebox threads are stopped after exiting `with` block
+        >>>     voicebox.say('Hello, world!')
+        >>> # Exiting the `with` block waits for speech to finish, then stops the threads
+
+    When used as a context manager, exiting the ``with`` block normally blocks
+    until all queued speech is done, and then stops the threads. If the block
+    raises an exception, the threads are told to stop without waiting: speech
+    that is already playing may finish, but the rest of the queue is dropped.
+    To exit early without an exception, call :meth:`stop` inside the block.
 
     Args:
         tts:
@@ -214,7 +220,23 @@ class ParallelVoicebox(VoiceboxWithTextSplitter):
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):
-        self.stop()
+        try:
+            if exc_type is None:
+                self._finish_queued_speech()
+        finally:
+            self.stop()
+
+    def _finish_queued_speech(self) -> None:
+        """Wait until all speech is done, or the threads are not running."""
+
+        # Checking is_alive() avoids waiting forever if the threads were never
+        # started, were stopped, or died with speech still in the queue.
+        while self.is_alive():
+            try:
+                self.wait_until_done(timeout=0.5)
+                return
+            except NotFinished:
+                continue
 
     def _say_chunk(self, chunk: str) -> None:
         self._tts_and_effects_queue_thread.put(chunk)
