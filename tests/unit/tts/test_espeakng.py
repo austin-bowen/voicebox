@@ -4,9 +4,9 @@ from unittest.mock import Mock, patch
 
 from parameterized import parameterized
 
-from unit.utils import build_audio, assert_first_call
+from unit.utils import assert_first_call, build_audio
 from voicebox.ssml import SSML
-from voicebox.tts import ESpeakNG, ESpeakConfig
+from voicebox.tts import ESpeakConfig, ESpeakNG
 
 
 class ESpeakNGTest(unittest.TestCase):

@@ -68,6 +68,14 @@ voicebox.tts.picotts module
    :show-inheritance:
    :undoc-members:
 
+voicebox.tts.pipertts module
+----------------------------
+
+.. automodule:: voicebox.tts.pipertts
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
 voicebox.tts.pyttsx3 module
 ---------------------------
 

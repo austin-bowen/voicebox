@@ -1,4 +1,6 @@
 import os
+import tempfile
+from pathlib import Path
 from typing import Type
 
 import boto3
@@ -6,7 +8,19 @@ from dotenv import load_dotenv
 from google.cloud.texttospeech import TextToSpeechClient, VoiceSelectionParams
 from parameterized import parameterized
 
-from voicebox.tts import *
+from voicebox.tts import (
+    TTS,
+    AmazonPolly,
+    ElevenLabsTTS,
+    ESpeakNG,
+    GoogleCloudTTS,
+    ParlerTTS,
+    PicoTTS,
+    PiperTTS,
+    Pyttsx3TTS,
+    VoiceAiTTS,
+    gTTS,
+)
 
 TTS_CLASSES = (
     AmazonPolly,
@@ -16,6 +30,7 @@ TTS_CLASSES = (
     gTTS,
     ParlerTTS,
     PicoTTS,
+    PiperTTS,
     Pyttsx3TTS,
     VoiceAiTTS,
 )
@@ -50,6 +65,16 @@ def test_get_speech(tts_class: Type[TTS]):
 
     elif tts_class is ParlerTTS:
         tts = ParlerTTS.build()
+
+    elif tts_class is PiperTTS:
+        download_dir = Path(tempfile.gettempdir()) / "voicebox" / "piper"
+
+        tts = PiperTTS.build(
+            model_path=PiperTTS.download_voice(
+                "en_US-lessac-medium",
+                download_dir=download_dir,
+            ),
+        )
 
     elif tts_class is VoiceAiTTS:
         api_key = os.getenv("VOICE_AI_API_KEY")

@@ -1,7 +1,7 @@
 __all__ = ["SimpleVoicebox"]
 
 from voicebox.audio import Audio
-from voicebox.effects import Effects, default_effects, SeriesChain
+from voicebox.effects import Effects, SeriesChain, default_effects
 from voicebox.sinks import Sink, default_sink
 from voicebox.tts import TTS, default_tts
 from voicebox.voiceboxes.base import VoiceboxWithTextSplitter

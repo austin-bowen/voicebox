@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+uv run ruff check --select E,F,I --ignore E501 --fix
+uv run ruff format

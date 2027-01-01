@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+uv run sphinx-apidoc -f --maxdepth 1 -o docs src/voicebox
+rm docs/modules.rst
+uv run make -C docs html

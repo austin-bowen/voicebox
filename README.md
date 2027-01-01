@@ -1,6 +1,6 @@
 # voicebox
 
-![python-package](https://github.com/austin-bowen/voicebox/actions/workflows/python-package.yml/badge.svg)
+![Check](https://github.com/austin-bowen/voicebox/actions/workflows/check.yml/badge.svg)
 ![PyPI - Python Version](https://img.shields.io/pypi/pyversions/voicebox-tts)
 [![PyPI - Version](https://img.shields.io/pypi/v/voicebox-tts)](https://pypi.org/project/voicebox-tts/)
 [![Documentation Status](https://readthedocs.org/projects/voicebox/badge/?version=latest)](https://voicebox.readthedocs.io/en/latest/?badge=latest)
@@ -24,7 +24,7 @@ voicebox = SimpleVoicebox(
     effects=[Vocoder.build(), Normalize()],
 )
 
-voicebox.say('Hello, world! How are you today?')
+voicebox.say("Hello, world! How are you today?")
 ```
 
 
@@ -43,14 +43,33 @@ voicebox.say('Hello, world! How are you today?')
 Classes for supported TTS engines are located in the
 [`voicebox.tts`](voicebox.tts) package.
 
-### Amazon Polly [🌐](https://aws.amazon.com/polly/)
+| Engine | Online / Offline | Sample Audio | [SSML](https://www.w3.org/TR/speech-synthesis/) Support |
+|---|---|:---:|:---:|
+| [Amazon Polly](https://aws.amazon.com/polly/) | 🌐 Online | — | [✔](https://docs.aws.amazon.com/polly/latest/dg/ssml.html) |
+| [ElevenLabs](https://elevenlabs.io/) | 🌐 Online | [🔉](https://elevenlabs.io/text-to-speech) | [Partial](https://elevenlabs.io/docs/overview/capabilities/text-to-speech/best-practices) |
+| [eSpeak NG](https://github.com/espeak-ng/espeak-ng) | 💻 Offline | [🔉](https://www.readbeyond.it/espeakng/) | ✔ |
+| [Google Cloud Text-to-Speech](https://cloud.google.com/text-to-speech) | 🌐 Online | [🔉](https://docs.cloud.google.com/text-to-speech/docs/list-voices-and-types) | [✔](https://docs.cloud.google.com/text-to-speech/docs/ssml) |
+| [gTTS](https://github.com/pndurette/gTTS) | 🌐 Online | [🔉](https://translate.google.com/) | ✘ |
+| [🤗 Parler TTS](https://github.com/huggingface/parler-tts) | 💻 Offline | [🔉](https://huggingface.co/spaces/parler-tts/parler_tts) | ✘ |
+| [Pico TTS](https://github.com/ihuguet/picotts) | 💻 Offline | [🔉](https://voicebox.readthedocs.io/en/latest/samples.html#different-tts-engines-and-effects) | ✘ |
+| [Piper](https://github.com/OHF-Voice/piper1-gpl) | 💻 Offline | [🔉](https://rhasspy.github.io/piper-samples/) | ✘ |
+| [pyttsx3](https://pyttsx3.readthedocs.io/) | 💻 Offline | — | ✘ |
+| [Voice.AI](https://voice.ai/) | 🌐 Online | [🔉](https://voice.ai/text-to-speech/) | ✘ |
+
+Expand an engine below for setup instructions and examples.
+
+<details>
+<summary><b>Amazon Polly</b></summary>
 
 Online TTS engine from AWS.
 
 - Class: [`voicebox.tts.AmazonPolly`](voicebox.tts.amazonpolly.AmazonPolly)
 - Setup: `pip install "voicebox-tts[amazon-polly]"`
 
-### ElevenLabs [🌐](https://elevenlabs.io/)
+</details>
+
+<details>
+<summary><b>ElevenLabs</b></summary>
 
 Online TTS engine with realistic voices and support for voice cloning.
 
@@ -63,13 +82,18 @@ Minimal example:
 ```python
 from voicebox.tts import ElevenLabsTTS
 
-vb = SimpleVoicebox(tts=ElevenLabsTTS(
-    voice_id="JBFqnCBsd6RMkjVDRZzb",
-    api_key="...",
-))
+vb = SimpleVoicebox(
+    tts=ElevenLabsTTS(
+        voice_id="JBFqnCBsd6RMkjVDRZzb",
+        api_key="...",
+    )
+)
 ```
 
-### eSpeak NG [🌐](https://github.com/espeak-ng/espeak-ng)
+</details>
+
+<details>
+<summary><b>eSpeak NG</b></summary>
 
 Offline TTS engine with a good number of options.
 
@@ -77,14 +101,20 @@ Offline TTS engine with a good number of options.
 - Setup:
   - On Debian/Ubuntu: `sudo apt install espeak-ng`
 
-### Google Cloud Text-to-Speech [🌐](https://cloud.google.com/text-to-speech)
+</details>
+
+<details>
+<summary><b>Google Cloud Text-to-Speech</b></summary>
 
 Powerful online TTS engine offered by Google Cloud.
 
 - Class: [`voicebox.tts.GoogleCloudTTS`](voicebox.tts.googlecloudtts.GoogleCloudTTS)
 - Setup: `pip install "voicebox-tts[google-cloud-tts]"`
 
-### gTTS [🌐](https://github.com/pndurette/gTTS)
+</details>
+
+<details>
+<summary><b>gTTS</b></summary>
 
 Online TTS engine used by Google Translate.
 
@@ -93,7 +123,10 @@ Online TTS engine used by Google Translate.
   1. `pip install "voicebox-tts[gtts]"`
   2. Install ffmpeg for audio decoding.
 
-### 🤗 Parler TTS [🌐](https://github.com/huggingface/parler-tts)
+</details>
+
+<details>
+<summary><b>🤗 Parler TTS</b></summary>
 
 Offline TTS engine released by Hugging Face that uses a promptable
 deep learning model to generate speech.
@@ -101,7 +134,10 @@ deep learning model to generate speech.
 - Class: [`voicebox.tts.ParlerTTS`](voicebox.tts.parlertts.ParlerTTS)
 - Setup: `pip install git+https://github.com/huggingface/parler-tts.git`
 
-### Pico TTS
+</details>
+
+<details>
+<summary><b>Pico TTS</b></summary>
 
 Very basic offline TTS engine.
 
@@ -109,7 +145,45 @@ Very basic offline TTS engine.
 - Setup:
   - On Debian/Ubuntu: `sudo apt install libttspico-utils`
 
-### pyttsx3 [🌐](https://pyttsx3.readthedocs.io/)
+</details>
+
+<details>
+<summary><b>Piper</b></summary>
+
+Fast offline neural TTS engine with voices in many languages.
+
+- Class: [`voicebox.tts.PiperTTS`](voicebox.tts.pipertts.PiperTTS)
+- Setup:
+  1. `pip install "voicebox-tts[piper-tts]"`
+  2. Pick a voice from the [voice samples](https://rhasspy.github.io/piper-samples/).
+     It can be downloaded with `PiperTTS.download_voice(...)`, as shown below.
+
+Minimal example:
+```python
+from voicebox import SimpleVoicebox
+from voicebox.tts import PiperTTS
+
+# Downloads the voice model to the current directory by default.
+# Files that already exist are not downloaded again.
+model_path = PiperTTS.download_voice("en_US-lessac-medium")
+
+vb = SimpleVoicebox(tts=PiperTTS.build(model_path))
+```
+
+Use `SynthesisConfig` to adjust the speed, volume, speaker, etc.:
+```python
+from piper_tts import SynthesisConfig
+
+tts = PiperTTS.build(
+    model_path,
+    syn_config=SynthesisConfig(length_scale=1.5),  # Speak slower
+)
+```
+
+</details>
+
+<details>
+<summary><b>pyttsx3</b></summary>
 
 Offline TTS engine wrapper with support for the built-in TTS engines on Windows
 (SAPI5) and macOS (NSSpeechSynthesizer), as well as espeak on Linux.
@@ -120,7 +194,10 @@ By default, it will use the most appropriate engine for your platform.
   1. `pip install "voicebox-tts[pyttsx3]"`
   2. On Debian/Ubuntu: `sudo apt install espeak`
 
-### Voice.AI [🌐](https://voice.ai/)
+</details>
+
+<details>
+<summary><b>Voice.AI</b></summary>
 
 Online TTS engine with realistic voices and support for voice cloning.
 
@@ -135,6 +212,8 @@ from voicebox.tts import VoiceAiTTS
 
 vb = SimpleVoicebox(tts=VoiceAiTTS(api_key="..."))
 ```
+
+</details>
 
 ---
 ## Effects
@@ -184,7 +263,7 @@ voicebox = SimpleVoicebox(
 from voicebox import SimpleVoicebox
 
 voicebox = SimpleVoicebox()
-voicebox.say('Hello, world!')
+voicebox.say("Hello, world!")
 ```
 
 ### Pre-built
@@ -214,7 +293,7 @@ tts = reliable_tts(
         # Prefer using online TTS first
         gTTS(),
         # Fall back to offline TTS if online TTS fails
-        ESpeakNG(ESpeakConfig(speed=120, voice='en-us')),
+        ESpeakNG(ESpeakConfig(speed=120, voice="en-us")),
     ],
 )
 
@@ -222,18 +301,20 @@ tts = reliable_tts(
 from voicebox.effects import Vocoder, Glitch, Normalize
 
 effects = [
-    Vocoder.build(),    # Make a robotic, monotone voice
-    Glitch(),           # Randomly repeat small sections of audio
-    Normalize(),        # Remove DC and make volume consistent
+    Vocoder.build(),  # Make a robotic, monotone voice
+    Glitch(),  # Randomly repeat small sections of audio
+    Normalize(),  # Remove DC and make volume consistent
 ]
 
 # Build audio sink
 from voicebox.sinks import Distributor, SoundDevice, WaveFile
 
-sink = Distributor([
-    SoundDevice(),          # Send audio to playback device
-    WaveFile('speech.wav'), # Save audio to speech.wav file
-])
+sink = Distributor(
+    [
+        SoundDevice(),  # Send audio to playback device
+        WaveFile("speech.wav"),  # Save audio to speech.wav file
+    ]
+)
 
 # Build the voicebox
 from voicebox import ParallelVoicebox
@@ -249,7 +330,7 @@ voicebox = ParallelVoicebox(
 )
 
 # Speak!
-voicebox.say('Hello, world!')
+voicebox.say("Hello, world!")
 
 # Wait for all audio to finish playing before exiting
 voicebox.wait_until_done()

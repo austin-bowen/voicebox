@@ -1,35 +1,34 @@
 # General pyproject.toml options:
 # https://packaging.python.org/en/latest/guides/writing-pyproject-toml/
 #
-# setuptools-specific options:
-# https://setuptools.pypa.io/en/latest/userguide/pyproject_config.html
+# uv-specific options:
+# https://docs.astral.sh/uv/reference/settings/
 
 [build-system]
-requires = ["setuptools"]
-build-backend = "setuptools.build_meta"
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
 
 [project]
 name = "voicebox-tts"
+version = "1.1.0"
 authors = [
     { name = "Austin Bowen", email = "austin.bowen.314@gmail.com" },
 ]
 description = "Python text-to-speech library with built-in voice effects and support for multiple TTS engines."
 readme = "README.md"
-license = { file = "LICENSE" }
-requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
 classifiers = [
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: 3 :: Only",
 ]
-dynamic = ["version"]
 dependencies = [
     "audioread",
     "cachetools",
@@ -42,32 +41,13 @@ dependencies = [
 
 [project.optional-dependencies]
 all = [
-    "voicebox-tts[dev]",
-    "voicebox-tts[docs]",
-    "voicebox-tts[test]",
     "voicebox-tts[amazon-polly]",
     "voicebox-tts[elevenlabs]",
     "voicebox-tts[google-cloud-tts]",
     "voicebox-tts[gtts]",
+    "voicebox-tts[piper-tts]",
     "voicebox-tts[pyttsx3]",
     "voicebox-tts[voice-ai]",
-]
-dev = [
-    "black",
-    "build",
-    "invoke",
-    "twine",
-]
-docs = [
-    "myst-parser",
-    "sphinx",
-    "sphinx-rtd-theme",
-]
-test = [
-    "coverage",
-    "parameterized",
-    "pytest",
-    "python-dotenv",
 ]
 amazon-polly = [
     "boto3",
@@ -83,6 +63,9 @@ google-cloud-tts = [
 gtts = [
     "gTTS",
 ]
+piper-tts = [
+    "piper-tts",
+]
 pyttsx3 = [
     "pyttsx3",
 ]
@@ -90,13 +73,36 @@ voice-ai = [
     "requests",
 ]
 
+[dependency-groups]
+dev = [
+    "parameterized",
+    "pytest",
+    "pytest-cov",
+    "python-dotenv",
+    "ruff",
+    # The tests cover every optional TTS engine
+    "voicebox-tts[all]",
+    { include-group = "docs" },
+]
+docs = [
+    "myst-parser",
+    "sphinx",
+    "sphinx-rtd-theme",
+    # autodoc imports the modules of every optional TTS engine
+    "voicebox-tts[all]",
+]
+
 [project.urls]
 Homepage = "https://github.com/austin-bowen/voicebox"
 Issues = "https://github.com/austin-bowen/voicebox/issues"
 
-[tool.setuptools.dynamic]
-version = { attr = "voicebox.version.__version__" }
+[tool.uv.build-backend]
+module-name = "voicebox"
 
-[tool.setuptools.packages.find]
-where = ["src"]
-include = ["voicebox*"]
+[tool.coverage.run]
+branch = true
+source = ["src"]
+
+[tool.ruff.lint.per-file-ignores]
+# These files re-export the public API
+"__init__.py" = ["F401", "F403", "F405"]

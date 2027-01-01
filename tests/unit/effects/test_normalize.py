@@ -3,8 +3,8 @@ from unittest import TestCase
 import numpy as np
 from parameterized import parameterized
 
-from voicebox.effects.normalize import Normalize
 from voicebox.audio import Audio
+from voicebox.effects.normalize import Normalize
 
 
 class NormalizeTest(TestCase):

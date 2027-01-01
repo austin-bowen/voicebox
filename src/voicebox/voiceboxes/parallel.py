@@ -1,9 +1,10 @@
 __all__ = ["ParallelVoicebox"]
 
+import logging
 from abc import abstractmethod
 from queue import Empty
-from threading import Thread, Event
-from typing import TypeVar, Iterable
+from threading import Event, Thread
+from typing import Iterable, TypeVar
 
 from voicebox.audio import Audio
 from voicebox.effects import Effects, default_effects
@@ -11,13 +12,18 @@ from voicebox.sinks import Sink, default_sink
 from voicebox.tts import TTS, default_tts
 from voicebox.types import StrOrSSML
 from voicebox.voiceboxes.base import VoiceboxWithTextSplitter
-from voicebox.voiceboxes.queue import Queue
+from voicebox.voiceboxes.queue import NotFinished, Queue
 from voicebox.voiceboxes.splitter import Splitter
 
 T = TypeVar("T")
 
+log = logging.getLogger(__name__)
+
 
 class _QueueThread(Thread):
+    _task_description: str
+    """What processing an item does, for use in log messages."""
+
     queue_get_timeout: float
 
     _queue: Queue
@@ -59,6 +65,9 @@ class _QueueThread(Thread):
         for item in self._get_items():
             try:
                 self._process_item(item)
+            except Exception:
+                # Keep the thread alive so that later items are still processed
+                log.exception("Error while %s; skipping it", self._task_description)
             finally:
                 self._queue.task_done()
 
@@ -74,6 +83,8 @@ class _QueueThread(Thread):
 
 
 class _SinkQueueThread(_QueueThread):
+    _task_description = "playing audio"
+
     sink: Sink
 
     def __init__(self, sink: Sink, **kwargs):
@@ -85,6 +96,8 @@ class _SinkQueueThread(_QueueThread):
 
 
 class _TTSAndEffectsQueueThread(_QueueThread):
+    _task_description = "generating speech"
+
     tts: TTS
     effects: Effects
     sink_queue_thread: _SinkQueueThread
@@ -127,8 +140,18 @@ class ParallelVoicebox(VoiceboxWithTextSplitter):
         >>>
         >>> # Can be used as context manager
         >>> with ParallelVoicebox(...) as voicebox:
-        >>>     ...
-        >>> # Voicebox threads are stopped after exiting `with` block
+        >>>     voicebox.say('Hello, world!')
+        >>> # Exiting the `with` block waits for speech to finish, then stops the threads
+
+    When used as a context manager, exiting the ``with`` block normally blocks
+    until all queued speech is done, and then stops the threads. If the block
+    raises an exception, the threads are told to stop without waiting: speech
+    that is already playing may finish, but the rest of the queue is dropped.
+    To exit early without an exception, call :meth:`stop` inside the block.
+
+    If the TTS, an effect, or the sink raises an exception, it is logged with
+    its traceback, that chunk of speech is skipped, and the threads carry on
+    with the rest of the queue. The exception is not raised to the caller.
 
     Args:
         tts:
@@ -214,7 +237,23 @@ class ParallelVoicebox(VoiceboxWithTextSplitter):
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):
-        self.stop()
+        try:
+            if exc_type is None:
+                self._finish_queued_speech()
+        finally:
+            self.stop()
+
+    def _finish_queued_speech(self) -> None:
+        """Wait until all speech is done, or the threads are not running."""
+
+        # Checking is_alive() avoids waiting forever if the threads were never
+        # started, were stopped, or died with speech still in the queue.
+        while self.is_alive():
+            try:
+                self.wait_until_done(timeout=0.5)
+                return
+            except NotFinished:
+                continue
 
     def _say_chunk(self, chunk: str) -> None:
         self._tts_and_effects_queue_thread.put(chunk)
@@ -264,6 +303,8 @@ class ParallelVoicebox(VoiceboxWithTextSplitter):
         Wait until all speech is done.
 
         Useful to run before program end to prevent speech from being cut off.
+
+        Speech that was skipped because of an error counts as done.
 
         Raises:
             NotFinished:

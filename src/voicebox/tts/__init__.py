@@ -1,9 +1,9 @@
 from voicebox.tts.tts import (
     TTS,
     AudioFileTTS,
-    WavFileTTS,
     FallbackTTS,
     RetryTTS,
+    WavFileTTS,
 )
 
 try:
@@ -40,6 +40,11 @@ except ImportError:
     pass
 
 from voicebox.tts.picotts import PicoTTS
+
+try:
+    from voicebox.tts.pipertts import PiperTTS
+except ImportError:
+    pass
 
 try:
     from voicebox.tts.pyttsx3 import Pyttsx3TTS

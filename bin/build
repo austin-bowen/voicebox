@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Clear dist/ so that old versions are not picked up by `bin/publish`
+uv build --clear
+
+# Test import
+uv run --isolated --no-project --with dist/*.whl python -c "import voicebox; print(voicebox.__version__)"

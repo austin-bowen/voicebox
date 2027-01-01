@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import Union, IO, Dict, Any
+from typing import IO, Any, Dict, Union
 
 from voicebox.ssml import SSML
 

@@ -15,7 +15,7 @@ from cachetools import Cache, LRUCache
 from voicebox.audio import Audio
 from voicebox.tts import TTS
 from voicebox.tts.utils import get_audio_from_wav_file
-from voicebox.types import StrOrSSML, FileOrPath
+from voicebox.types import FileOrPath, StrOrSSML
 
 Size = Union[int, float]
 
@@ -25,7 +25,12 @@ SizeFunc = Callable[[Any], Size]
 
 @dataclass
 class CachedTTS(TTS):
-    """Wraps a ``TTS`` instance in a cache to reduce calls to the ``TTS``."""
+    """
+    Wraps a ``TTS`` instance in a cache to reduce calls to the ``TTS``.
+
+    The cache holds its own copy of each ``Audio``, so returned instances can
+    be safely modified, e.g. by effects.
+    """
 
     tts: TTS
     cache: MutableMapping
@@ -64,11 +69,19 @@ class CachedTTS(TTS):
         """
 
         if size_func == "bytes":
-            size_func = lambda audio: audio.len_bytes
+
+            def size_func(audio):
+                return audio.len_bytes
+
         elif size_func == "count":
-            size_func = lambda audio: 1
+
+            def size_func(audio):
+                return 1
+
         elif size_func == "seconds":
-            size_func = lambda audio: audio.len_seconds
+
+            def size_func(audio):
+                return audio.len_seconds
 
         cache = cache_class(maxsize=max_size, getsizeof=size_func)
 
@@ -76,19 +89,19 @@ class CachedTTS(TTS):
 
     def get_speech(self, text: StrOrSSML) -> Audio:
         try:
-            return self.cache[text]
+            audio = self.cache[text]
         except KeyError:
             audio = self.tts.get_speech(text)
-            return self._add_to_cache(text, audio)
+            self._add_to_cache(text, audio)
 
-    def _add_to_cache(self, text: StrOrSSML, audio: Audio) -> Audio:
+        return audio.copy()
+
+    def _add_to_cache(self, text: StrOrSSML, audio: Audio) -> None:
         try:
             self.cache[text] = audio
         except ValueError as e:
             if str(e) != "value too large":
                 raise
-
-        return audio
 
 
 @dataclass
@@ -97,6 +110,9 @@ class PrerecordedTTS(TTS):
     Returns audio from a map of message texts to ``Audio`` instances.
     Useful for playing back pre-recorded messages. Also supports an
     optional fallback ``TTS`` instance for messages not in the map.
+
+    Returns copies of the pre-recorded ``Audio`` instances, so they can be
+    safely modified, e.g. by effects.
 
     Args:
         texts_to_audios:
@@ -172,7 +188,7 @@ class PrerecordedTTS(TTS):
 
     def get_speech(self, text: StrOrSSML) -> Audio:
         try:
-            return self.texts_to_audios[text]
+            return self.texts_to_audios[text].copy()
         except KeyError:
             if self.fallback_tts is not None:
                 return self.fallback_tts.get_speech(text)

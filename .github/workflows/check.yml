@@ -1,0 +1,24 @@
+name: Check
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          enable-cache: false
+      - run: sudo apt-get update && sudo apt-get install -y espeak-ng libportaudio2
+      - run: uv sync
+      - run: uv run python -m nltk.downloader punkt_tab -d .venv/nltk_data
+      - run: bin/check

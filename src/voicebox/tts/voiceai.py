@@ -15,8 +15,7 @@ class VoiceAiTTS(TTS):
     """
     TTS using the `Voice.AI API <https://voice.ai/docs/api-reference/text-to-speech/generate-speech>`_.
 
-    Supports `SSML <https://www.w3.org/TR/speech-synthesis/>`_: ✔
-    (`docs <https://elevenlabs.io/docs/speech-synthesis/prompting#pronunciation>`_)
+    Supports `SSML <https://www.w3.org/TR/speech-synthesis/>`_: ✘
 
     Args:
         api_key:

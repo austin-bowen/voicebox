@@ -1,4 +1,5 @@
 import unittest
+from threading import Event, Thread
 from time import sleep
 from unittest.mock import Mock, call
 
@@ -96,6 +97,41 @@ class ParallelVoiceboxTest(unittest.TestCase):
         self.voicebox.say_all(["foo", "bar"])
         self.check()
 
+    @parameterized.expand(["tts", "effect", "sink"])
+    def test_error_skips_only_the_failed_message(self, source: str):
+        mock, message = {
+            "tts": (self.tts.get_speech, "Error while generating speech"),
+            "effect": (self.effect.apply, "Error while generating speech"),
+            "sink": (self.sink.play, "Error while playing audio"),
+        }[source]
+        error = RuntimeError("test error")
+        succeed = mock.side_effect
+        first_call = True
+
+        def fail_once(arg):
+            nonlocal first_call
+            if first_call:
+                first_call = False
+                raise error
+            return succeed(arg) if succeed else None
+
+        mock.side_effect = fail_once
+
+        with self.assertLogs("voicebox.voiceboxes.parallel", "ERROR") as logs:
+            self.voicebox.say_all(["foo", "bar", "foo"])
+            self.voicebox.wait_until_done(timeout=5)
+
+        self.assertTrue(self.voicebox.is_alive())
+
+        played = [call(self.bar_audio), call(self.foo_audio)]
+        self.assertEqual(played, self.sink.play.call_args_list[-2:])
+        # The sink is only given the first message if it is what failed
+        self.assertEqual(3 if source == "sink" else 2, self.sink.play.call_count)
+
+        self.assertEqual(1, len(logs.records))
+        self.assertIn(message, logs.records[0].getMessage())
+        self.assertIs(error, logs.records[0].exc_info[1])
+
     @parameterized.expand([True, False])
     def test_stop(self, wait: bool):
         self.assertTrue(self.voicebox.is_alive())
@@ -113,6 +149,70 @@ class ParallelVoiceboxTest(unittest.TestCase):
 
         self.voicebox.join()
         self.assertFalse(self.voicebox.is_alive())
+
+    def test_context_manager_finishes_queued_speech_on_exit(self):
+        # Slower than the wait interval, so exiting has to wait more than once
+        self.sink.play.side_effect = lambda _: sleep(0.3)
+
+        with self.voicebox:
+            self.voicebox.say_all(["foo", "bar"] * 2)
+
+        self.assertEqual(
+            [call(self.foo_audio), call(self.bar_audio)] * 2,
+            self.sink.play.call_args_list,
+        )
+        self.voicebox.join(timeout=5)
+        self.assertFalse(self.voicebox.is_alive())
+
+    def test_context_manager_drops_queued_speech_on_exception(self):
+        playing = Event()
+        finish_playing = Event()
+        self.addCleanup(finish_playing.set)
+
+        def play(_):
+            playing.set()
+            finish_playing.wait(timeout=5)
+
+        self.sink.play.side_effect = play
+
+        with self.assertRaises(RuntimeError):
+            with self.voicebox:
+                self.voicebox.say_all(["foo", "bar"] * 2)
+                self.assertTrue(playing.wait(timeout=5))
+                raise RuntimeError
+
+        # Exited while the first audio was still playing
+        self.assertFalse(finish_playing.is_set())
+
+        finish_playing.set()
+        self.voicebox.join(timeout=5)
+        self.assertFalse(self.voicebox.is_alive())
+        self.sink.play.assert_called_once_with(self.foo_audio)
+
+    def test_context_manager_does_not_hang_if_never_started(self):
+        voicebox = ParallelVoicebox(
+            tts=self.tts, effects=[], sink=self.sink, start=False
+        )
+        self.check_exit_does_not_hang(voicebox)
+        self.sink.play.assert_not_called()
+
+    def test_context_manager_does_not_hang_if_stopped_in_block(self):
+        self.sink.play.side_effect = lambda _: sleep(0.2)
+        self.check_exit_does_not_hang(self.voicebox, stop=True)
+        self.assertLess(self.sink.play.call_count, 10)
+
+    def check_exit_does_not_hang(self, voicebox, stop: bool = False):
+        def use_voicebox():
+            with voicebox:
+                voicebox.say_all(["foo"] * 10)
+                if stop:
+                    voicebox.stop()
+
+        # Use a thread so that a hang fails the test instead of blocking it
+        thread = Thread(target=use_voicebox, daemon=True)
+        thread.start()
+        thread.join(timeout=5)
+        self.assertFalse(thread.is_alive())
 
     def check(self):
         self.voicebox.wait_until_done()

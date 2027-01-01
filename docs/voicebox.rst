@@ -48,14 +48,6 @@ voicebox.utils module
    :show-inheritance:
    :undoc-members:
 
-voicebox.version module
------------------------
-
-.. automodule:: voicebox.version
-   :members:
-   :show-inheritance:
-   :undoc-members:
-
 Module contents
 ---------------
 
