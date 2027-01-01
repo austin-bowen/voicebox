@@ -1,6 +1,5 @@
 import os
 import wave
-from dataclasses import dataclass, field
 from pathlib import Path
 from typing import IO
 
@@ -12,7 +11,6 @@ from voicebox.tts.utils import get_audio_from_wav_file, sample_width_to_dtype
 from voicebox.types import FileOrPath
 
 
-@dataclass
 class WaveFile(Sink):
     """
     Writes audio to a WAV file.
@@ -48,17 +46,19 @@ class WaveFile(Sink):
             The number of bytes to use per sample. Must be 1, 2, or 4.
     """
 
-    file: FileOrPath
-    append: bool = False
-    sample_width: int = 2
+    def __init__(
+        self,
+        file: FileOrPath,
+        append: bool = False,
+        sample_width: int = 2,
+    ):
+        self.file = file
+        self.append = append
+        self.sample_width = sample_width
 
-    _open_file: IO[bytes] | None = field(
-        default=None, init=False, repr=False, compare=False
-    )
-    _writer: wave.Wave_write | None = field(
-        default=None, init=False, repr=False, compare=False
-    )
-    _closed: bool = field(default=False, init=False, repr=False, compare=False)
+        self._open_file: IO[bytes] | None = None
+        self._writer: wave.Wave_write | None = None
+        self._closed = False
 
     def __enter__(self) -> "WaveFile":
         return self
