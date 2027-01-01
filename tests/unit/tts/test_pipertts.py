@@ -78,11 +78,7 @@ class PiperTTSTest(unittest.TestCase):
     def test_download_voice_defaults(self, mock_download_voice):
         mock_download_voice.return_value = "en_US-lessac-medium"
 
-        result = PiperTTS.download_voice(
-            language="en_US",
-            voice="lessac",
-            quality="medium",
-        )
+        result = PiperTTS.download_voice("en_US-lessac-medium")
 
         self.assertEqual(Path.cwd() / "en_US-lessac-medium.onnx", result)
 
@@ -100,9 +96,7 @@ class PiperTTSTest(unittest.TestCase):
             download_dir = Path(temp_dir) / "nested" / "voices"
 
             result = PiperTTS.download_voice(
-                language="en_US",
-                voice="lessac",
-                quality="medium",
+                "en_US-lessac-medium",
                 download_dir=str(download_dir),
                 force_redownload=True,
             )
@@ -124,13 +118,17 @@ class PiperTTSTest(unittest.TestCase):
 
         with TemporaryDirectory() as temp_dir:
             result = PiperTTS.download_voice(
-                language="en_US",
-                voice="old_name",
-                quality="medium",
+                "en_US-old_name-medium",
                 download_dir=temp_dir,
             )
 
         self.assertEqual(Path(temp_dir) / "en_US-new_name-medium.onnx", result)
+
+        mock_download_voice.assert_called_once_with(
+            "en_US-old_name-medium",
+            Path(temp_dir),
+            force_redownload=False,
+        )
 
     def test_get_speech(self):
         result = self.tts.get_speech("Hello. World.")

@@ -1,5 +1,4 @@
 from pathlib import Path
-from typing import Literal
 
 import numpy as np
 from piper_tts import PiperVoice, SynthesisConfig
@@ -24,11 +23,7 @@ class PiperTTS(TTS):
 
     Example:
 
-        >>> model_path = PiperTTS.download_voice(
-        ...     language="en_US",
-        ...     voice="lessac",
-        ...     quality="medium",
-        ... )
+        >>> model_path = PiperTTS.download_voice("en_US-lessac-medium")
         >>> tts = PiperTTS.build(model_path)
 
     Args:
@@ -95,10 +90,8 @@ class PiperTTS(TTS):
 
     @staticmethod
     def download_voice(
+        model_name: str,
         *,
-        language: str,
-        voice: str,
-        quality: Literal["x_low", "low", "medium", "high"],
         download_dir: str | Path | None = None,
         force_redownload: bool = False,
     ) -> Path:
@@ -112,12 +105,9 @@ class PiperTTS(TTS):
         to listen to the available voices.
 
         Args:
-            language:
-                Language and region code of the voice, e.g. ``"en_US"``.
-            voice:
-                Name of the voice, e.g. ``"lessac"``.
-            quality:
-                Quality of the voice. Not every voice has every quality.
+            model_name:
+                Name of the voice model, in the form
+                ``<language>-<name>-<quality>``, e.g. ``"en_US-lessac-medium"``.
             download_dir:
                 (Optional) Directory to save the files in. Created if it does
                 not exist. Defaults to the current working directory.
@@ -134,7 +124,6 @@ class PiperTTS(TTS):
         download_dir = Path(download_dir) if download_dir else Path.cwd()
         download_dir.mkdir(parents=True, exist_ok=True)
 
-        model_name = f"{language}-{voice}-{quality}"
         model_name = download_voice(
             model_name,
             download_dir,

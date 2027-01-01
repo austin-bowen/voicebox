@@ -71,9 +71,7 @@ def test_get_speech(tts_class: Type[TTS]):
 
         tts = PiperTTS.build(
             model_path=PiperTTS.download_voice(
-                language="en_US",
-                voice="lessac",
-                quality="medium",
+                "en_US-lessac-medium",
                 download_dir=download_dir,
             ),
         )

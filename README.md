@@ -165,11 +165,7 @@ from voicebox.tts import PiperTTS
 
 # Downloads the voice model to the current directory by default.
 # Files that already exist are not downloaded again.
-model_path = PiperTTS.download_voice(
-    language="en_US",
-    voice="lessac",
-    quality="medium",
-)
+model_path = PiperTTS.download_voice("en_US-lessac-medium")
 
 vb = SimpleVoicebox(tts=PiperTTS.build(model_path))
 ```

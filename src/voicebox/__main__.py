@@ -139,24 +139,13 @@ def _get_tts(args) -> TTS:
 
         from voicebox.tts import PiperTTS
 
-        default_voice = "en_US-lessac-medium"
-        voice = args.voice or default_voice
+        voice = args.voice or "en_US-lessac-medium"
 
         if voice.endswith(".onnx"):
             model_path = voice
         else:
-            try:
-                language, name, quality = voice.split("-")
-            except ValueError:
-                raise ValueError(
-                    f"Invalid piper voice: {voice!r}. Expected an .onnx file path or "
-                    f"<language>-<name>-<quality>, e.g. {default_voice}"
-                ) from None
-
             model_path = PiperTTS.download_voice(
-                language=language,
-                voice=name,
-                quality=quality,
+                voice,
                 # Same directory every run, so voices are only downloaded once
                 download_dir=Path(tempfile.gettempdir()) / "voicebox" / "piper",
             )
