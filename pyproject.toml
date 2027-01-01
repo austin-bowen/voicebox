@@ -10,16 +10,16 @@ build-backend = "uv_build"
 
 [project]
 name = "voicebox-tts"
-version = "1.0.0"
+version = "1.1.0"
 authors = [
     { name = "Austin Bowen", email = "austin.bowen.314@gmail.com" },
 ]
 description = "Python text-to-speech library with built-in voice effects and support for multiple TTS engines."
 readme = "README.md"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 classifiers = [
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",

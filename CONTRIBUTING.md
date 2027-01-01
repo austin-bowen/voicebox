@@ -86,9 +86,27 @@ export UV_PUBLISH_TOKEN=pypi-<your-token>
 
 ### Release steps
 
-1. Update the version in `pyproject.toml`
-2. Commit and tag the release: `git tag v<version>`
-3. Build the package: `bin/build`
-4. Optionally, do a trial run on [TestPyPI](https://test.pypi.org) (needs a TestPyPI token):
+Releases are prepared on `dev` and published from `main`.
+
+1. On `dev`, run `bin/check` and, if possible, `bin/integration-test`
+2. Update the version: `uv version <version>`
+3. Regenerate the docs: `bin/docs`
+4. Commit and push the changes, then open a pull request from `dev` into `main`
+5. Once CI passes, merge it and switch to `main`: `git switch main && git pull`
+6. Build the package: `bin/build`
+7. Optionally, do a trial run on [TestPyPI](https://test.pypi.org) (needs a TestPyPI token):
    `bin/publish --publish-url https://test.pypi.org/legacy/`
-5. Publish to PyPI: `bin/publish`
+8. Tag the release and push the tag:
+
+   ```bash
+   git tag -a v<version> -m "v<version>"
+   git push origin v<version>
+   ```
+
+9. Publish to PyPI: `bin/publish`
+10. Create a [GitHub release](https://github.com/austin-bowen/voicebox/releases/new)
+    from the tag, and check that Read the Docs built the new version
+11. Bring `dev` up to date: `git switch dev && git merge main && git push`
+
+Published files cannot be replaced on PyPI or TestPyPI, so fixing a bad release
+requires a new version number.
